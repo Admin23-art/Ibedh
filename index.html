@@ -1,0 +1,1507 @@
+
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153e37">
+  <title>Ibedh</title>
+
+  <style>
+    :root {
+      --papel: #faf8f2;
+      --blanco: #fffefa;
+      --tinta: #173b34;
+      --verde: #285f4f;
+      --suave: #506459;
+      --linea: #d5ded2;
+      --menta: #e0edda;
+      --rosa: #f6ded4;
+      --azul: #dfeaf1;
+      --lila: #ece5f2;
+      --oro: #f5eac8;
+      --agua: #dfede7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      --pie: calc(112px + env(safe-area-inset-bottom, 0px));
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--papel);
+      color: var(--tinta);
+      font: 16px/1.55 var(--sans);
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button, select, summary { cursor: pointer; }
+    button { border: 0; }
+    a { color: var(--verde); }
+    :is(a, button, input, select, summary):focus-visible {
+      outline: 3px solid #aa5738;
+      outline-offset: 3px;
+    }
+    h1, h2, h3, p, figure { margin-top: 0; }
+    h1, h2 { font-family: var(--serif); font-weight: 500; }
+    h1 {
+      margin-bottom: 20px;
+      font-size: clamp(58px, 7.5vw, 96px);
+      line-height: .94;
+      letter-spacing: -.065em;
+    }
+    h1 em { color: #48735d; font-weight: 400; }
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(34px, 4.5vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+    h3 { margin-bottom: 9px; line-height: 1.2; }
+    .muted, .bajada { color: var(--suave); }
+    .menor { font-size: .91rem; }
+    .bajada { max-width: 66ch; margin-bottom: 22px; }
+    .icono {
+      width: 23px;
+      height: 23px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Encabezado */
+    header { flex: none; background: #153e37; color: white; }
+    .ancho, .contenido { width: min(1090px, 91%); margin-inline: auto; }
+    header .ancho {
+      min-height: 64px;
+      padding-top: env(safe-area-inset-top, 0px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .marca {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: white;
+      padding: 0;
+      font: bold 24px var(--serif);
+    }
+    .marca .icono {
+      width: 35px;
+      height: 35px;
+      padding: 6px;
+      border-radius: 50%;
+      background: #dbe9bf;
+      color: var(--tinta);
+    }
+    .fuentes {
+      color: white;
+      background: transparent;
+      border: 1px solid #88a293;
+      border-radius: 24px;
+      padding: 7px 14px;
+      font-size: .9rem;
+    }
+
+    /* Una pantalla horizontal para cada apartado */
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+    main::-webkit-scrollbar { display: none; }
+    .pantalla {
+      flex: 0 0 100%;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-padding-bottom: var(--pie);
+    }
+    .contenido {
+      padding-top: clamp(25px, 4.5vw, 54px);
+      padding-bottom: var(--pie);
+    }
+    .lectura { max-width: 820px; }
+    #inicio { display: flex; flex-direction: column; }
+    #inicio .contenido { margin-block: auto; }
+    .portada {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: clamp(25px, 6vw, 75px);
+    }
+    .etiqueta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--verde);
+      font-size: .77rem;
+      font-weight: 750;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .etiqueta::before { content: ""; width: 25px; height: 2px; background: currentColor; }
+    .intro { max-width: 460px; font-size: 1.11rem; color: var(--suave); }
+    .poster {
+      display: block;
+      width: 100%;
+      border-radius: 80px 20px 80px 20px;
+      box-shadow: 8px 9px 0 #e5e8da;
+    }
+
+    /* Componentes */
+    .acciones, .chips, .semana-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .boton, .mini, .chips button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 17px;
+      border-radius: 999px;
+      border: 1px solid var(--verde);
+      background: var(--verde);
+      color: white;
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .claro, .mini, .chips button {
+      background: var(--blanco);
+      color: var(--tinta);
+      border-color: #adbead;
+    }
+    .mini, .chips button { padding: 7px 13px; font-size: .93rem; }
+    .chips button[aria-pressed="true"], .mini[aria-pressed="true"] {
+      background: var(--verde);
+      color: white;
+      border-color: var(--verde);
+    }
+    .boton:hover, .mini:hover { filter: brightness(.95); }
+    .tarjeta {
+      padding: clamp(17px, 3vw, 28px);
+      border: 1px solid var(--linea);
+      border-radius: 21px;
+      background: var(--blanco);
+    }
+    .panel { padding: 17px; border-radius: 15px; background: #f1f4ec; }
+    .panel h3 { font-size: 1.1rem; }
+    .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 16px 0; }
+    .aviso, .alerta { padding: 13px 16px; border-radius: 13px; margin: 14px 0; }
+    .aviso { background: var(--menta); }
+    .alerta { background: var(--rosa); }
+    .aviso:empty { display: none; }
+    .aviso p:last-child, .alerta p:last-child, .panel p:last-child { margin-bottom: 0; }
+    details {
+      margin: 9px 0;
+      padding: 14px 17px;
+      border: 1px solid var(--linea);
+      border-radius: 14px;
+      background: var(--blanco);
+    }
+    summary { font-weight: 650; }
+    details[open] { border-color: #9db59f; }
+    details p { margin: 9px 0 2px; color: #40574b; }
+    .espacio { margin-top: 18px; }
+    .video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--tinta);
+    }
+    .ficha-video {
+      margin-top: 15px;
+      border-top: 5px solid #cb8a71;
+    }
+    ol { padding-left: 24px; }
+    li + li { margin-top: 5px; }
+    .reto {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--linea);
+    }
+    .reto input { width: 20px; height: 20px; flex: none; accent-color: var(--verde); }
+    .reto:has(:checked) { color: #427856; }
+    .reloj {
+      margin: 10px 0;
+      font: 500 clamp(42px, 7vw, 67px)/1.1 var(--serif);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Calendario */
+    .semana-nav { justify-content: space-between; margin: 16px 0; }
+    .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .dia {
+      display: grid;
+      justify-items: center;
+      padding: 9px 2px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: #f1f4ec;
+    }
+    .dia strong { font-size: 1.2rem; }
+    .dia small { font-size: .76rem; color: var(--suave); }
+    .dia[aria-pressed="true"] { background: #deecd8; border-color: var(--verde); }
+    .dia.activo strong { text-decoration: underline; text-underline-offset: 4px; }
+    form { display: grid; gap: 10px; }
+    .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    label { display: grid; gap: 4px; font-weight: 600; font-size: .94rem; }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 9px;
+      border: 1px solid #afc0ae;
+      border-radius: 8px;
+      background: white;
+      font-size: 16px;
+    }
+    input[type="range"], progress { accent-color: var(--verde); }
+    progress { width: 100%; height: 12px; }
+    .resumen { margin: 13px 0 2px; font-weight: 650; }
+    .lista { padding: 0; list-style: none; }
+    .registro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--linea);
+    }
+    .registro small { display: block; color: var(--suave); }
+    .registro button { background: transparent; color: #914d38; }
+
+    /* Barra flotante con ocho destinos. En móvil se desliza. */
+    .dock {
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      width: min(842px, calc(100% - 22px));
+      padding: 6px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #9aafa0 transparent;
+      border: 1px solid #cad6c9;
+      border-radius: 26px;
+      background: rgba(255,254,250,.95);
+      box-shadow: 0 9px 32px #193b2e30, inset 0 1px 0 white;
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+    }
+    .dock button {
+      flex: 1 0 80px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 3px;
+      min-height: 53px;
+      padding: 5px;
+      background: transparent;
+      border-radius: 19px;
+      color: #52665a;
+      font: 650 12px/1.2 var(--sans);
+    }
+    .dock [aria-current="page"] { background: var(--verde); color: white; }
+    .dock button:hover:not([aria-current="page"]) { background: #e8eee3; }
+    dialog {
+      width: min(600px, 92vw);
+      max-height: 82vh;
+      padding: 23px;
+      background: var(--blanco);
+      color: var(--tinta);
+      border: 1px solid var(--linea);
+      border-radius: 20px;
+    }
+    dialog::backdrop { background: #112d29b5; }
+    .cab-modal { display: flex; align-items: start; justify-content: space-between; gap: 14px; }
+    .cab-modal h2 { font-size: 32px; }
+
+    @media (max-width: 760px) {
+      .columnas { grid-template-columns: 1fr; }
+      .dock button { flex-basis: 77px; }
+    }
+    @media (max-width: 590px) {
+      header .ancho { min-height: 58px; }
+      .contenido { width: 92%; padding-top: 24px; }
+      .portada { grid-template-columns: 1fr; gap: 20px; }
+      .poster { max-height: 230px; border-radius: 60px 16px 60px 16px; }
+      #calendario .contenido { width: 96%; }
+      #calendario .tarjeta { padding: 15px 11px; }
+      .semana-nav { gap: 4px; }
+      .semana-nav strong { font-size: .86rem; }
+      .dias { gap: 3px; }
+      .dia { border-radius: 8px; }
+      .dia small { font-size: .68rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  
+    .ritmo{display:flex;align-items:center;gap:clamp(18px,5vw,48px);padding:clamp(20px,4vw,38px);background:#173f36;color:#fffaf0;border-radius:26px}
+    .medidor{flex:none;width:clamp(100px,20vw,148px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 210deg,#d5ef93 var(--giro),#43675c 0)}
+    .medidor>div{width:84%;height:84%;border-radius:50%;background:#173f36;display:grid;align-content:center;text-align:center}
+    .medidor strong{font:600 clamp(38px,7vw,64px)/1 Georgia,serif}.medidor small{color:#c1d5c7}
+    .ajuste{flex:1;min-width:0}.ritmo h3,.ritmo label,.ritmo output{color:inherit}.ritmo output{display:block;color:#d5ef93;font-weight:bold;margin:.3em 0 1em}.ritmo input{width:100%;accent-color:#d5ef93}
+    .extremos,.cabHist{display:flex;align-items:center;justify-content:space-between;gap:8px}.extremos{font-size:.78rem;color:#c1d5c7}.cabHist h3{margin:0}.cabHist button:disabled{opacity:.35}
+    #resultadoHabla:not(:empty){padding:14px;border-left:4px solid var(--verde);background:#eaf2e5}
+    .alta,.filaReto{display:flex;align-items:center;gap:8px}.alta input,.filaReto .reto{flex:1;min-width:0}.filaReto{padding:10px 0;border-bottom:1px solid var(--linea)}.filaReto form{width:100%}.filaReto .reto{overflow-wrap:anywhere;border:0;margin:0}.filaReto :checked+span{text-decoration:line-through}
+    #historial{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:12px 0;scrollbar-color:#72937c transparent}
+    .diaHist{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;background:#e9f0e5;border-radius:16px;padding:18px}.diaHist h4{margin:0 0 12px;text-transform:capitalize}.lineaHist{padding:8px 0;display:grid;gap:4px;overflow-wrap:anywhere}.lineaHist b{font-size:.75rem;color:var(--verde)}
+    @media(max-width:520px){.ritmo{flex-direction:column}.ajuste{width:100%}.alta{flex-wrap:wrap}.alta input{min-width:160px}.filaReto{flex-wrap:wrap}.filaReto .reto{flex-basis:100%}}
+
+.retosPremium{border-top:5px solid #7ba68a}.progresoRetos{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;margin:22px 0;padding:16px;background:#edf3e8;border-radius:18px}.progresoRetos strong{font:500 34px var(--serif)}.progresoRetos span{grid-column:1/-1;font-size:.86rem}.filaReto{padding:13px 0}.filaReto .reto{font-weight:500}.filaReto input:disabled{opacity:.45}.histOk,.histNo{border-radius:12px;padding:10px 12px;margin:7px 0}.histOk{background:#d8eadc;color:#215d38}.histNo{background:#f8dedc;color:#982e32}.lineaHist b{color:inherit}.diaHist{background:#f5f6ef}.histFecha{font:500 25px var(--serif)}.histNumero{font-size:1.1rem;font-weight:bold}.esfuerzoExtra{border-top:4px solid #a8bb83}.nivelesEsfuerzo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:20px}.nivelesEsfuerzo button{padding:9px 0;border-radius:9px;background:#e5eee1}.nivelesEsfuerzo button[aria-pressed=true]{background:#285f4f;color:white}dialog[open]{animation:entradaModal .22s ease-out;box-shadow:0 20px 80px #153e3740} @keyframes entradaModal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<style>.histScroll{max-height:60vh;overflow-y:auto;display:grid;gap:12px;padding:4px;overscroll-behavior:contain}.sensCard{background:#edf2e6;border:1px solid #d5ded2;border-radius:18px;padding:18px;display:grid;gap:6px}.sensCard strong{font:500 42px Georgia;color:#285f4f}.sensCard p{margin:0}.sensCard small{color:#506459}.registro{min-height:76px;flex:none}.registro>div{min-width:0;overflow-wrap:anywhere}#registros{max-height:228px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#9aafa0 transparent;padding-right:8px}#opcionesHabla{display:grid;gap:9px}#opcionesHabla button{justify-content:flex-start;text-align:left;border-radius:13px;padding:13px}#avanceHabla{font-weight:650;color:var(--verde);margin-bottom:8px}</style>
+<style>
+.pruebaResumen{font-size:.87rem;color:var(--suave);margin:0 0 4px}.pruebaCard{background:#f4f6ee;border:1px solid var(--linea);border-radius:20px;padding:17px;display:grid;gap:15px}.pruebaCab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.72rem;letter-spacing:.07em;color:var(--suave)}.pruebaCab span{font-weight:750}.pruebaCab small{letter-spacing:0;font-size:.78rem}.pruebaCuerpo{display:flex;align-items:center;gap:17px}.pruebaAro{flex:none;width:94px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--tono) var(--avance),#dce4d9 0);display:grid;place-items:center}.pruebaCentro{width:82%;height:82%;border-radius:50%;background:#f4f6ee;display:grid;align-content:center;text-align:center;color:var(--tono)}.pruebaCentro strong{font:500 34px/1 Georgia,serif}.pruebaCentro small{font-size:.74rem}.pruebaDetalle{flex:1;min-width:0}.pruebaDetalle small{font-size:.67rem;letter-spacing:.08em;color:var(--suave)}.pruebaDetalle h3{font:500 24px Georgia,serif;color:var(--tono);margin:5px 0 12px}.pruebaSegmentos{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.pruebaSegmentos span{height:7px;border-radius:5px;background:#dce4d9}.pruebaSegmentos .lleno{background:var(--tono)}
+</style>
+</head>
+
+<body>
+  <header>
+    <div class="ancho">
+   <!-- Tu botón con la imagen interactiva -->
+<button class="marca" data-ir="inicio" aria-label="Pulso Activo, ir al inicio" style="display: inline-flex; align-items: center; gap: 8px;">
+  <img 
+    src="pul.png" 
+    alt="Logo" 
+    onclick="event.stopPropagation(); document.getElementById('visorImg').style.display = 'flex';" 
+    style="height: 1.4em; width: 1.4em; border-radius: 50%; object-fit: cover; display: block; cursor: zoom-in;"
+  >
+  Sin-Met
+</button>
+
+<!-- Div modal oculto para mostrar la imagen en grande -->
+<div id="visorImg" onclick="if(event.target === this) this.style.display = 'none';" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+  <div style="position: relative; max-width: 90%; max-height: 90%; display: flex; justify-content: center; align-items: center;">
+    
+    <!-- Botón X para cerrar -->
+    <button 
+      type="button" 
+      onclick="document.getElementById('visorImg').style.display = 'none';" 
+      aria-label="Cerrar imagen" 
+      style="position: absolute; top: -42px; right: 0; background: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; width: 34px; height: 34px; font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+    >
+      &times;
+    </button>
+
+    <!-- Imagen ampliada -->
+    <img src="pul.png" alt="Logo ampliado" style="max-width: 100%; max-height: 80vh; border-radius: 16px; object-fit: contain; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  </div>
+</div>
+      <button class="fuentes" id="abrirFuentes">Fuentes de salud</button>
+    </div>
+  </header>
+
+  <main id="pantallas">
+    <!-- Inicio -->
+    <section class="pantalla" id="inicio" aria-labelledby="hInicio">
+      <div class="contenido">
+        <div class="portada">
+          <div>
+            <p class="etiqueta">Movimiento y salud metabólica</p>
+            <h1 id="hInicio">Muévete a<br><em>tu ritmo.</em></h1>
+            <p class="intro">Encuentra un ejercicio que disfrutes, descubre cómo
+              se siente tu esfuerzo y registra cada día de movimiento.</p>
+            <div class="acciones">
+             <button class="boton" data-ir="ejercicios" style="display: none;">Elegir un ejercicio</button>
+<button class="boton claro" data-ir="calendario" style="display: none;">Mi calendario</button>
+            </div>
+            <p class="muted menor espacio"></p>
+          </div>
+
+          <style>
+  #hInicio {
+    /* Color base para "Muévete a" usando tu variable */
+    color: var(--tinta, #173b34);
+  }
+
+  #hInicio em {
+    /* Color específico para "tu ritmo." usando tu variable */
+    color: var(--verde, #285f4f);
+    font-style: normal; /* Por si quieres quitar la cursiva por defecto, o déjalo si la prefieres */
+    
+    /* Aplicamos el brillo que viaja directamente sobre las letras de "tu ritmo" */
+    background: linear-gradient(
+      90deg,
+      var(--verde, #285f4f) 0%,
+      var(--verde, #285f4f) 35%,
+      rgba(255, 215, 0, 0.9) 50%, /* Destello dorado fino */
+      var(--verde, #285f4f) 65%,
+      var(--verde, #285f4f) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    
+    /* Animación que se repite cada cierto tiempo */
+    animation: brilloEnLetras 4s ease-in-out infinite;
+  }
+
+  @keyframes brilloEnLetras {
+    0% {
+      background-position: 200% center;
+    }
+    40% {
+      background-position: 0% center; /* El brillo cruza las letras */
+    }
+    100% {
+      background-position: -200% center;
+    }
+  }
+
+    .ritmo{display:flex;align-items:center;gap:clamp(18px,5vw,48px);padding:clamp(20px,4vw,38px);background:#173f36;color:#fffaf0;border-radius:26px}
+    .medidor{flex:none;width:clamp(100px,20vw,148px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 210deg,#d5ef93 var(--giro),#43675c 0)}
+    .medidor>div{width:84%;height:84%;border-radius:50%;background:#173f36;display:grid;align-content:center;text-align:center}
+    .medidor strong{font:600 clamp(38px,7vw,64px)/1 Georgia,serif}.medidor small{color:#c1d5c7}
+    .ajuste{flex:1;min-width:0}.ritmo h3,.ritmo label,.ritmo output{color:inherit}.ritmo output{display:block;color:#d5ef93;font-weight:bold;margin:.3em 0 1em}.ritmo input{width:100%;accent-color:#d5ef93}
+    .extremos,.cabHist{display:flex;align-items:center;justify-content:space-between;gap:8px}.extremos{font-size:.78rem;color:#c1d5c7}.cabHist h3{margin:0}.cabHist button:disabled{opacity:.35}
+    #resultadoHabla:not(:empty){padding:14px;border-left:4px solid var(--verde);background:#eaf2e5}
+    .alta,.filaReto{display:flex;align-items:center;gap:8px}.alta input,.filaReto .reto{flex:1;min-width:0}.filaReto{padding:10px 0;border-bottom:1px solid var(--linea)}.filaReto form{width:100%}.filaReto .reto{overflow-wrap:anywhere;border:0;margin:0}.filaReto :checked+span{text-decoration:line-through}
+    #historial{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:12px 0;scrollbar-color:#72937c transparent}
+    .diaHist{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;background:#e9f0e5;border-radius:16px;padding:18px}.diaHist h4{margin:0 0 12px;text-transform:capitalize}.lineaHist{padding:8px 0;display:grid;gap:4px;overflow-wrap:anywhere}.lineaHist b{font-size:.75rem;color:var(--verde)}
+    @media(max-width:520px){.ritmo{flex-direction:column}.ajuste{width:100%}.alta{flex-wrap:wrap}.alta input{min-width:160px}.filaReto{flex-wrap:wrap}.filaReto .reto{flex-basis:100%}}
+</style>
+          
+          <svg class="poster" viewBox="0 0 520 340" role="img"
+               preserveAspectRatio="xMidYMid slice"
+               aria-label="Una mujer camina entre colinas verdes al amanecer">
+            <rect width="520" height="340" fill="#dceadf"/>
+            <circle cx="371" cy="105" r="72" fill="#f1cf86"/>
+            <g fill="none" stroke="#afbea9">
+              <circle cx="371" cy="105" r="84"/><circle cx="371" cy="105" r="94"/>
+            </g>
+            <path d="M0 180Q98 123 196 176T375 158T520 154V340H0" fill="#b0c8a9"/>
+            <path d="M0 217Q115 156 224 208T420 187T520 181V340H0" fill="#83a58f"/>
+            <path d="M0 258Q145 196 285 245T520 214V340H0" fill="#4a7663"/>
+            <path d="M0 313Q147 240 310 274T520 248V340H0" fill="#284f46"/>
+            <path d="M52 340Q210 248 398 265Q220 283 146 340" fill="#e8c9a1"/>
+            <g stroke-linecap="round" stroke-linejoin="round">
+            
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Riesgo metabólico -->
+    <section class="pantalla" id="riesgo" aria-labelledby="hRiesgo">
+      <div class="contenido lectura">
+        <p class="etiqueta">Mis indicadores</p>
+        <h2 id="hRiesgo">Conoce tu riesgo metabólico</h2>
+        <p class="bajada">El síndrome metabólico reúne cambios que, al presentarse
+          juntos, aumentan el riesgo de diabetes tipo 2 y enfermedades del corazón.
+          En consulta se revisa si están presentes <b>al menos tres de cinco componentes</b>.</p>
+        <div id="indicadores"></div>
+        <div class="aviso">
+        <b>¡Nota Importante!</b>
+  <p>Esta información tiene un carácter meramente informativo y no sustituye en ningún caso el criterio diagnóstico de un profesional de la salud. Se desaconseja encarecidamente la autoevaluación o la emisión de presunciones clínicas sin supervisión experta.</p>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- Ejercicios -->
+    <section class="pantalla" id="ejercicios" aria-labelledby="hEjercicios">
+      <div class="contenido lectura">
+        <p class="etiqueta">Biblioteca de movimiento</p>
+        <h2 id="hEjercicios">Ejercicios a tu ritmo</h2>
+        <p class="bajada">Elige una actividad para ver el video y leer sus pasos.
+          Guarda la que quieras volver a practicar.</p>
+        <div class="chips" id="tiposVideo" aria-label="Elegir ejercicio"></div>
+        <article class="tarjeta ficha-video">
+          <h3 id="tituloVideo"></h3>
+          <p class="muted menor" id="creditoVideo"></p>
+          <ol id="pasosVideo"></ol>
+          <div class="acciones">
+            <button class="boton" id="verVideo">Ver video breve</button>
+            <a class="mini" id="enlaceVideo" target="_blank" rel="noopener">Abrir en YouTube</a>
+            <button class="mini" id="favorito" aria-pressed="false">Guardar favorito</button>
+          </div>
+          <div id="reproductor"></div>
+          <p class="menor muted espacio">El video necesita internet. Si el reproductor
+            no carga, toca «Abrir en YouTube».</p>
+          <button class="boton claro" id="registrarEjercicio">Registrar esta actividad</button>
+          <p class="aviso" id="estadoFavorito" role="status"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Calendario -->
+    <section class="pantalla" id="calendario" aria-labelledby="hCalendario">
+      <div class="contenido">
+        <div class="tarjeta">
+          <p class="etiqueta">Mi semana</p>
+          <h2 id="hCalendario">Mi calendario de actividad física</h2>
+          <p class="bajada">Toca un día para agregar una actividad o revisar tu registro.</p>
+
+          <div class="semana-nav">
+            <button class="mini" id="semAnterior" aria-label="Semana anterior">Anterior</button>
+            <strong id="rango"></strong>
+            <button class="mini" id="semSiguiente" aria-label="Semana siguiente">Siguiente</button>
+          </div>
+          <div class="dias" id="dias" aria-label="Días de la semana"></div>
+
+          <div class="columnas">
+            <div class="panel">
+              <h3 id="tituloRegistro">Registrar actividad</h3>
+              <form id="formActividad">
+                <label>Tipo de actividad
+                  <select id="tipo">
+                    <option>Caminata</option><option>Bicicleta</option>
+                    <option>Baile</option><option>Fuerza</option>
+                    <option>Movilidad y calentamiento</option><option>Otra actividad</option>
+                  </select>
+                </label>
+                <div class="fila">
+                  <label>Tiempo (minutos)
+                    <input type="number" id="minutos" min="1" max="1440" required placeholder="Ej. 15">
+                  </label>
+                  <label>Esfuerzo percibido
+                    <select id="nivel"></select>
+                  </label>
+                </div>
+                <button class="boton">Guardar actividad</button>
+              </form>
+            </div>
+            <div class="panel">
+              <h3>Mi meta personal</h3>
+              <form id="formMeta">
+                <label>¿Qué quiero lograr?
+                  <input id="metaTexto" maxlength="120" placeholder="Ej. caminar tres días con mi familia">
+                </label>
+                <label>Minutos que me propongo esta semana
+                  <input type="number" id="metaMin" min="1" max="10080" required placeholder="Ej. 45">
+                </label>
+                <button class="boton claro">Guardar mi meta</button>
+              </form>
+            </div>
+          </div>
+
+          <p class="aviso" id="estadoCal" role="status"></p>
+          <p class="resumen" id="resumen"></p>
+          <progress id="avance" aria-label="Avance de la meta semanal" hidden></progress>
+          <ul class="lista" id="registros"></ul>
+          <button class="boton claro" id="exportar">Descargar resumen semanal en PDF</button>
+          <p class="menor muted" style="margin:12px 0 0">
+            La descarga incluye los siete días y tu progreso personal.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Esfuerzo -->
+    <section class="pantalla" id="esfuerzo" aria-labelledby="hEsfuerzo">
+      <div class="contenido lectura">
+        <p class="etiqueta">Escucha tu cuerpo</p>
+        <h2 id="hEsfuerzo">Mi ritmo de hoy</h2>
+        <p class="bajada">Prueba estas dos formas de reconocer la intensidad durante una caminata o un baile.</p>
+        <div class="ritmo">
+          <div class="medidor"><div><strong id="valorRitmo">5</strong><small>de 10</small></div></div>
+          <div class="ajuste"><h3>Mi escala de esfuerzo</h3><output id="lecturaEscala" for="escala"></output>
+          <label for="escala">¿Cuánto esfuerzo sientes ahora?</label>
+          <input type="range" id="escala" min="1" max="10" value="5">
+          <div class="extremos"><span>Muy ligero</span><span>Máximo</span></div></div>
+        </div>
+        <div class="tarjeta espacio esfuerzoExtra"><p class="etiqueta">Tu cuerpo, tu ritmo</p><h3 id="fraseEsfuerzo" aria-live="polite"></h3><p id="consejoEsfuerzo" class="muted"></p><div class="acciones"><button class="boton" id="guardarEsfuerzo">Guardar sensación</button><button class="mini" id="verSensaciones">Historial de sensaciones</button></div><p id="registroEsfuerzo" class="menor espacio" role="status"></p></div>
+        <div class="tarjeta espacio habla"><h3>Prueba del habla</h3>
+          <p class="muted menor">Cinco preguntas aleatorias sobre cómo te sientes durante la actividad. Resultado orientativo, <b>no una medición clínica.</b><div id="avanceHabla"></div><progress id="barraHabla" max="5" value="0"></progress><h3 id="preguntaHabla" class="espacio"></h3>
+          <div class="chips" id="opcionesHabla"></div>
+          <p class="aviso" id="resultadoHabla" role="status"></p><div class="acciones"><button class="boton" id="nuevaHabla">Comenzar prueba</button><button class="mini" id="verHabla">Historial de pruebas</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pausas activas -->
+    <section class="pantalla" id="pausas" aria-labelledby="hPausas">
+      <div class="contenido lectura">
+        <p class="etiqueta">Pausas activas</p>
+        <h2 id="hPausas">Combate el sedentarismo</h2>
+        <p class="bajada">Aprovecha el final de una clase, una llamada o una tarea para cambiar de postura y moverte.</p>
+        <div class="tarjeta" style="background:var(--oro)">
+          <h3>Mi pausa de dos minutos</h3>
+          <p>Cuando estés listo, inicia el reloj y camina por un espacio despejado.
+            También puedes marchar suavemente en tu lugar.</p>
+          <div class="reloj" id="reloj" role="timer" aria-label="Tiempo restante">02:00</div>
+          <div class="acciones">
+            <button class="boton" id="controlReloj">Iniciar pausa</button>
+            <button class="mini" id="reiniciarReloj">Reiniciar</button>
+          </div>
+          <p class="aviso" id="estadoReloj" role="status"></p>
+        </div>
+        <div class="tarjeta espacio retosPremium">
+          <p class="etiqueta" id="fechaPausas"></p><h3>Mi plan de hoy</h3>
+          <p class="muted" id="estadoPlan"></p>
+<div class="acciones">
+  <button class="boton" id="agregarReto">＋ Agregar</button>
+  <button class="mini" id="guardarLista" style="display: none;">Guardar lista</button>
+  <button class="mini" id="abrirHist">Historial diario</button>
+</div>
+          <div class="progresoRetos"><strong id="porcentajeRetos">0%</strong><progress id="barraRetos" max="100" value="0"></progress><span id="cuentaRetos" role="status"></span></div>
+          <div id="retos"></div>
+          <button class="boton espacio" id="comenzarRetos">Comenzar mis retos</button>
+          <p id="mensajeRetos" class="menor muted espacio" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seguridad -->
+    <section class="pantalla" id="seguridad" aria-labelledby="hSeguridad">
+      <div class="contenido lectura">
+        <p class="etiqueta">Antes de moverte</p>
+        <h2 id="hSeguridad">Seguridad antes de comenzar</h2>
+        <p class="bajada">Revisa cómo preparar tu espacio, empezar con calma y reconocer cuándo pedir ayuda.</p>
+        <div id="seguridadInfo"></div>
+        <div class="alerta">
+          <b>Señales de alarma</b>
+          <p>Si aparece dolor u opresión en el pecho, dificultad intensa para respirar
+            o pérdida del conocimiento, detén la actividad y pide ayuda de emergencia.
+            En México llama al <b>911</b>. Ante mareos, palpitaciones nuevas o dolor
+            persistente, detente y busca valoración antes de continuar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preguntas -->
+    <section class="pantalla" id="preguntas" aria-labelledby="hPreguntas">
+      <div class="contenido lectura">
+        <p class="etiqueta">Resuelve tus dudas</p>
+        <h2 id="hPreguntas">Preguntas frecuentes</h2>
+        <p class="bajada"></p>
+        <div id="listaPreguntas"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Apartados de Pulso Activo"></nav>
+
+<dialog id="retoDialog" aria-labelledby="tituloReto"><div class="cab-modal"><h2 id="tituloReto">Nuevo reto</h2><button class="mini" id="cerrarReto">Cerrar</button></div><form id="formReto"><label for="nuevoReto">Nombre de tu pausa</label><input id="nuevoReto" maxlength="160" required placeholder="Ej. Caminar cinco minutos"><button class="boton">Guardar reto</button></form></dialog>
+<dialog id="sensDialog"><div class="cab-modal"><h2>Mis sensaciones</h2><button class="mini" onclick="this.closest('dialog').close()">Cerrar</button></div><div class="histScroll" id="sensLista"></div></dialog><dialog id="hablaDialog"><div class="cab-modal"><h2>Mis pruebas</h2><button class="mini" onclick="this.closest('dialog').close()">Cerrar</button></div><div class="histScroll" id="hablaLista"></div></dialog><dialog id="histDialog" aria-labelledby="tituloHist"><div class="cab-modal"><h2 id="tituloHist">Tu historial</h2><button class="mini" id="cerrarHist">Cerrar</button></div><p class="muted menor">Desliza para explorar tus días. Solo aparecen planes iniciados y finalizados.</p><div id="resumenHist" class="panel"></div><div id="historial" tabindex="0" aria-label="Historial diario"></div><div class="acciones"><button class="mini" id="prevHist">‹ Más reciente</button><button class="mini" id="nextHist">Anterior ›</button></div></dialog>
+  <dialog id="fuentesDialog" aria-labelledby="tituloFuentes">
+    <div class="cab-modal">
+      <h2 id="tituloFuentes">Fuentes de salud</h2>
+      <button class="mini" id="cerrarFuentes">Cerrar</button>
+    </div>
+    <ul id="fuentesLista"></ul>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script>
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+
+    // Las claves coinciden con las de la versión anterior del calendario.
+    function leer(clave, inicial) {
+      try {
+        return JSON.parse(localStorage.getItem('pulso-elegante:' + clave)) ?? inicial;
+      } catch { return inicial; }
+    }
+
+    function guardar(clave, valor) {
+      try {
+        localStorage.setItem('pulso-elegante:' + clave, JSON.stringify(valor));
+        return true;
+      } catch { return false; }
+    }
+
+    function iso(fecha) {
+      return [
+        fecha.getFullYear(),
+        String(fecha.getMonth() + 1).padStart(2, '0'),
+        String(fecha.getDate()).padStart(2, '0')
+      ].join('-');
+    }
+
+    function sumarDias(fecha, dias) {
+      const copia = new Date(fecha);
+      copia.setDate(copia.getDate() + dias);
+      return copia;
+    }
+
+    function lunesDe(fecha) {
+      return sumarDias(fecha, -((fecha.getDay() + 6) % 7));
+    }
+
+    function corta(fecha) {
+      return fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+    }
+
+    function desplegables(filas) {
+      return filas.map(([titulo, texto]) =>
+        `<details><summary>${titulo}</summary><p>${texto}</p></details>`
+      ).join('');
+    }
+
+    function seleccionarBoton(grupo, boton) {
+      [...grupo.children].forEach(b => {
+        b.setAttribute('aria-pressed', String(b === boton));
+      });
+    }
+
+    function nombreEsfuerzo(n) {
+      if (n === 0) return 'Reposo';
+      if (n <= 2) return 'Muy ligero';
+      if (n < 5) return 'Ligero';
+      if (n < 7) return 'Moderado';
+      if (n < 9) return 'Vigoroso';
+      if (n === 9) return 'Muy alto';
+      return 'Máximo';
+    }
+
+    // Barra inferior. Cada botón apunta a una sección independiente.
+    const destinos = [
+      ['inicio', 'Inicio', 'M3 10.5 12 3l9 7.5 M5.5 9v11h5v-6h3v6h5V9'],
+      ['riesgo', 'Riesgo', 'M20 5c-3-3-6-2-8 1-2-3-5-4-8-1-4 4-1 8 8 15 9-7 12-11 8-15z M4 12h4l2-3 3 6 2-3h4'],
+      ['ejercicios', 'Ejercicios', 'M3 14l3-9 4 2-1 3 5 3 5 1c2 0 3 2 3 4H2z M2 20h20 M11 10l2-2 M14 12l2-2'],
+      ['calendario', 'Calendario', 'M4 5h16v16H4z M4 10h16 M8 3v5 M16 3v5 M8 14h2 M14 14h2 M8 17h2'],
+      ['esfuerzo', 'Esfuerzo', 'M2 17a10 10 0 0 1 20 0 M12 17l5-7 M4 17h2 M7 9l1 2 M12 7v2'],
+      ['pausas', 'Pausas', 'M12 1v3 M12 20v3 M1 12h3 M20 12h3 M4 4l2 2 M18 18l2 2 M20 4l-2 2 M6 18l-2 2 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0'],
+      ['seguridad', 'Seguridad', 'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6'],
+      ['preguntas', 'Preguntas', 'M20.5 11a8.5 8.5 0 0 1-8.5 8.5 10 10 0 0 1-3.5-.7L4 20l1.2-4A8.5 8.5 0 1 1 20.5 11z M9.4 8.5a2.7 2.7 0 0 1 5.2.8c0 1.7-2.6 2.1-2.6 3.8 M12 15.8h.01']
+    ];
+
+    const dock = $('dock');
+    const carril = $('pantallas');
+    let actual = 0;
+    let esperaNavegacion;
+    const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+
+    dock.innerHTML = destinos.map(([id, nombre, trazo]) =>
+      `<button type="button" data-ir="${id}" aria-controls="${id}">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="${trazo}"/></svg>
+        <span>${nombre}</span>
+      </button>`
+    ).join('');
+
+    function centrarBoton(indice, animar) {
+      const boton = dock.children[indice];
+      const izquierda = boton.offsetLeft - (dock.clientWidth - boton.offsetWidth) / 2;
+      dock.scrollTo({
+        left: Math.max(0, izquierda),
+        behavior: animar && !reducirMovimiento.matches ? 'smooth' : 'auto'
+      });
+    }
+
+    function pararVideo() {
+      $('reproductor').replaceChildren();
+      $('verVideo').hidden = false;
+    }
+
+    function marcarPantalla(indice) {
+      const anterior = destinos[actual][0];
+      actual = indice;
+      destinos.forEach(([id], i) => {
+        const activa = i === indice;
+        $(id).inert = !activa;
+        if (activa) dock.children[i].setAttribute('aria-current', 'page');
+        else dock.children[i].removeAttribute('aria-current');
+      });
+      if (anterior === 'ejercicios' && destinos[indice][0] !== 'ejercicios') pararVideo();
+      if (destinos[indice][0] === 'pausas') revisarDiaRetos();
+    }
+
+    function recordarPantalla() {
+      const hash = '#' + destinos[actual][0];
+      try {
+        if (location.hash !== hash) history.replaceState(null, '', hash);
+      } catch {}
+    }
+
+    function ir(id, animar = true) {
+      const indice = destinos.findIndex(([clave]) => clave === id);
+      if (indice < 0) return;
+      const x = indice * carril.clientWidth;
+      const suave = animar && !reducirMovimiento.matches;
+      carril.scrollTo({ left: x, behavior: suave ? 'smooth' : 'auto' });
+      if (!suave || Math.abs(carril.scrollLeft - x) < 2) {
+        marcarPantalla(indice);
+        centrarBoton(indice, false);
+        recordarPantalla();
+      }
+    }
+
+    carril.addEventListener('scroll', () => {
+      const indice = Math.max(0, Math.min(destinos.length - 1,
+        Math.round(carril.scrollLeft / Math.max(1, carril.clientWidth))));
+      if (indice !== actual) marcarPantalla(indice);
+      clearTimeout(esperaNavegacion);
+      esperaNavegacion = setTimeout(() => {
+        centrarBoton(actual, true);
+        recordarPantalla();
+      }, 130);
+    }, { passive: true });
+
+    document.addEventListener('click', e => {
+      const boton = e.target.closest('[data-ir]');
+      if (boton) ir(boton.dataset.ir);
+    });
+
+    dock.onkeydown = e => {
+      const i = [...dock.children].indexOf(document.activeElement);
+      if (i < 0) return;
+      const movimientos = {
+        ArrowLeft: Math.max(0, i - 1),
+        ArrowRight: Math.min(destinos.length - 1, i + 1),
+        Home: 0, End: destinos.length - 1
+      };
+      if (!(e.key in movimientos)) return;
+      e.preventDefault();
+      const nuevo = movimientos[e.key];
+      dock.children[nuevo].focus({ preventScroll: true });
+      ir(destinos[nuevo][0]);
+    };
+
+    function abrirAncla() {
+      const id = location.hash.slice(1);
+      ir(destinos.some(([clave]) => clave === id) ? id : 'inicio', false);
+    }
+
+    window.addEventListener('hashchange', abrirAncla);
+    let anchoPrevio = carril.clientWidth;
+    window.addEventListener('resize', () => {
+      if (anchoPrevio === carril.clientWidth) return;
+      anchoPrevio = carril.clientWidth;
+      ir(destinos[actual][0], false);
+    });
+
+    // Riesgo, seguridad, preguntas y fuentes.
+    $('indicadores').innerHTML = desplegables([
+      ['Cintura abdominal elevada', 'Se mide la cintura en centímetros para estimar la grasa acumulada alrededor del abdomen. El punto de corte depende del sexo y de la población. Pregunta en consulta qué referencia se aplica en tu caso.'],
+      ['Presión arterial elevada', 'Para este criterio se considera una presión sistólica de 130 mmHg o más, o una presión diastólica de 85 mmHg o más. Lleva tus mediciones con fecha para que el personal de salud pueda interpretarlas.'],
+      ['Glucosa en ayunas elevada', 'Un análisis mide el azúcar en la sangre después del ayuno indicado por el laboratorio. Un resultado de 100 mg/dL o más es uno de los criterios.'],
+      ['Triglicéridos elevados', 'Son grasas que circulan en la sangre. Para este criterio se vigila un resultado de 150 mg/dL o más.'],
+      ['Colesterol HDL bajo', 'El HDL ayuda a llevar colesterol al hígado. Para este criterio se consideran bajos los valores menores de 40 mg/dL en hombres y de 50 mg/dL en mujeres.']
+    ]);
+
+    $('seguridadInfo').innerHTML = desplegables([
+      ['¿Cuándo consultar antes de iniciar o aumentar la intensidad?', 'Consulta primero si has tenido dolor de pecho con el esfuerzo, desmayos recientes, falta de aire inexplicable o una enfermedad que está fuera de control. Si usas medicamentos que pueden bajar la glucosa, pregunta cómo prevenir bajadas de azúcar durante el ejercicio.'],
+      ['¿Cómo preparo mi espacio?', 'Despeja el piso, usa calzado cómodo y ten agua a la mano. Para ejercicios con apoyo, elige una silla firme, sin ruedas, y colócala contra la pared. Ajusta el asiento antes de usar una bicicleta fija.'],
+      ['¿Cómo caliento y vuelvo a la calma?', 'Dedica los primeros minutos a caminar despacio o marchar suavemente en el sitio. Aumenta el ritmo poco a poco. Al terminar, reduce el paso gradualmente.']
+    ]);
+
+    $('listaPreguntas').innerHTML = desplegables([
+      ['¿Puedo hacer ejercicio si tengo hipertensión?', 'La actividad regular puede ayudar a controlar la presión arterial. Si tu presión está fuera de control, tienes síntomas nuevos o quieres aumentar mucho la intensidad, consulta primero a tu equipo de salud. Sigue tu tratamiento según la indicación médica.'],
+      ['¿Qué pasa si nunca he hecho ejercicio?', 'Puedes probar una caminata de cinco minutos a un paso cómodo. Observa cómo te sientes y añade unos minutos otro día cuando te resulte fácil. Puedes adaptar tu meta en el calendario.'],
+      ['¿Puedo dividir mis 150 minutos semanales?', 'Sí. Para la mayoría de los adultos, una referencia general es acumular de 150 a 300 minutos semanales de actividad aeróbica moderada. Puedes repartirlos en sesiones cortas. Por ejemplo, tres caminatas moderadas de diez minutos suman treinta minutos en un día.'],
+      ['¿Qué hago si no tengo dinero para ir al gimnasio?', 'Camina por un lugar seguro, baila en casa o practica levantarte de una silla firme. Si tienes poco espacio, puedes marchar en el mismo lugar. En Ejercicios encontrarás ejemplos.']
+    ]);
+
+    const fuentes = [
+      ['NHLBI · Diagnóstico del síndrome metabólico', 'https://www.nhlbi.nih.gov/es/salud/sindrome-metabolico/diagnostico'],
+      ['CDC · Cómo medir la intensidad de la actividad física', 'https://www.cdc.gov/physical-activity-basics/es/measuring/como-medir-la-intensidad-de-la-actividad-fisica.html'],
+      ['OMS · Actividad física y hábitos sedentarios', 'https://www.who.int/es/publications/b/55518'],
+      ['MedlinePlus · Cómo evitar lesiones relacionadas con el ejercicio', 'https://medlineplus.gov/spanish/ency/patientinstructions/000859.htm'],
+      ['MedlinePlus · Ejercicio al aire libre y señales de alarma', 'https://medlineplus.gov/spanish/ency/patientinstructions/000891.htm']
+    ];
+    $('fuentesLista').innerHTML = fuentes.map(([nombre, url]) =>
+      `<li><a href="${url}" target="_blank" rel="noopener">${nombre}</a></li>`).join('');
+    $('abrirFuentes').onclick = () => $('fuentesDialog').showModal();
+    $('cerrarFuentes').onclick = () => $('fuentesDialog').close();
+
+    // Videos y ejercicio favorito.
+    const videos = [
+      {
+        nombre: 'Caminata', tipo: 'Caminata', titulo: 'Camina a un paso cómodo',
+        credito: 'Técnica de caminata · Video en inglés con guía escrita en español',
+        id: 'q3JYT_jKs7Y',
+        pasos: ['Elige un trayecto plano, despejado y seguro.',
+          'Empieza a un paso cómodo y deja que los brazos acompañen el movimiento.',
+          'Si deseas aumentar el ritmo, hazlo poco a poco y prueba si todavía puedes conversar.']
+      },
+      {
+        nombre: 'Bicicleta', tipo: 'Bicicleta', titulo: 'Prepara tu bicicleta fija',
+        credito: 'Sport City México · Ajuste del asiento y del manubrio',
+        id: 'zaUWNvgelAU',
+        pasos: ['Ajusta el asiento antes de pedalear.',
+          'Al bajar el pedal, conserva una ligera flexión de rodilla y relaja los hombros.',
+          'Empieza con poca resistencia y mantén un pedaleo cómodo.']
+      },
+      {
+        nombre: 'Baile', tipo: 'Baile', titulo: 'Practica un paso básico',
+        credito: 'Addy Mendoza · Paso básico delante y detrás',
+        id: 'Zymnvrt3tjM',
+        pasos: ['Despeja un espacio delante y detrás de ti.',
+          'Observa el cambio de peso y prueba con pasos pequeños.',
+          'Añade música cuando te sientas cómodo. Puedes omitir los giros.']
+      },
+      {
+        nombre: 'Fuerza', tipo: 'Fuerza', titulo: 'Sentarse y levantarse de una silla',
+        credito: 'Sociedad Española de Reumatología · Proyecto Reumafit',
+        id: '5fcd0pPWLEQ',
+        pasos: ['Coloca una silla firme, sin ruedas, contra la pared. Apoya ambos pies.',
+          'Inclina un poco el tronco y levántate con control. Usa apoyo si lo necesitas.',
+          'Lleva la cadera atrás y vuelve a sentarte despacio.']
+      },
+      {
+        nombre: 'Movilidad', tipo: 'Movilidad y calentamiento', titulo: 'Marcha suave para calentar',
+        credito: 'Ramona Gorraiz · Marcha en el sitio sin salto',
+        id: 'WNthYRB9QX4',
+        pasos: ['Colócate junto a un apoyo estable si lo necesitas.',
+          'Levanta y baja un pie, y después el otro. Empieza con movimientos pequeños.',
+          'Acompaña la marcha con los brazos y aumenta el ritmo gradualmente.']
+      }
+    ];
+
+    let videoActual = 0;
+    let favorito = leer('ejercicio-favorito', '');
+
+    function actualizarFavorito() {
+      const activo = videos[videoActual].tipo === favorito;
+      $('favorito').setAttribute('aria-pressed', String(activo));
+      $('favorito').textContent = activo ? '♥ Mi favorito' : '♡ Guardar favorito';
+      [...$('tiposVideo').children].forEach((boton, i) => {
+        boton.textContent = videos[i].nombre + (videos[i].tipo === favorito ? ' ♥' : '');
+      });
+    }
+
+    function elegirVideo(i) {
+      pararVideo();
+      videoActual = i;
+      const v = videos[i];
+      seleccionarBoton($('tiposVideo'), $('tiposVideo').children[i]);
+      $('tituloVideo').textContent = v.titulo;
+      $('creditoVideo').textContent = v.credito;
+      $('pasosVideo').innerHTML = v.pasos.map(p => `<li>${p}</li>`).join('');
+      $('enlaceVideo').href = 'https://www.youtube.com/watch?v=' + v.id;
+      $('estadoFavorito').textContent = '';
+      actualizarFavorito();
+    }
+
+    videos.forEach((video, i) => {
+      const boton = document.createElement('button');
+      boton.textContent = video.nombre;
+      boton.onclick = () => elegirVideo(i);
+      $('tiposVideo').append(boton);
+    });
+
+    $('verVideo').onclick = () => {
+      const v = videos[videoActual];
+      const frame = document.createElement('iframe');
+      frame.className = 'video';
+      frame.title = v.titulo;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = `https://www.youtube-nocookie.com/embed/${v.id}?start=0&end=60&autoplay=1&playsinline=1`;
+      $('reproductor').replaceChildren(frame);
+      $('verVideo').hidden = true;
+    };
+
+    $('favorito').onclick = () => {
+      const tipo = videos[videoActual].tipo;
+      favorito = favorito === tipo ? '' : tipo;
+      const ok = guardar('ejercicio-favorito', favorito);
+      actualizarFavorito();
+      $('estadoFavorito').textContent = ok ? '' : 'Preferencia aplicada durante esta visita.';
+    };
+
+    $('registrarEjercicio').onclick = () => {
+      const hoy = new Date();
+      lunes = lunesDe(hoy);
+      diaElegido = iso(hoy);
+      mostrarSemana();
+      $('tipo').value = videos[videoActual].tipo;
+      $('minutos').value = '';
+     mostrarNotificacion('Actividad seleccionada para hoy. Indica los minutos realizados y guarda tu registro.');
+      ir('calendario');
+    };
+
+    // Rondas de cinco preguntas, sin repetición dentro de la ronda.
+    const bancoHabla = [
+      ['Mientras caminas, ¿qué puedes hacer?','Cantar sin dificultad','Hablar, pero cantar cuesta','Solo decir unas palabras'],
+      ['¿Cómo notas tu respiración?','Tranquila','Más rápida pero controlada','Muy rápida y difícil de mantener'],
+      ['¿Puedes contar una historia mientras te mueves?','Sin pausas extra','Con algunas pausas','Solo frases muy cortas'],
+      ['¿Cómo se siente el ritmo actual?','Muy cómodo','Requiere atención','Difícil de sostener'],
+      ['¿Puedes hablar por teléfono durante la actividad?','Con facilidad','Con pausas para respirar','Me cuesta responder'],
+      ['¿Cómo describirías el trabajo de tus músculos?','Leve','Notable','Muy exigente'],
+      ['¿Puedes tararear una canción?','Sí, fácilmente','Solo por momentos','No, necesito respirar'],
+      ['¿Cómo terminarías una oración larga?','Sin dificultad','Con una pausa','En varias frases cortas'],
+      ['¿Cuánto te cuesta mantener el paso?','Muy poco','Algo de esfuerzo','Mucho esfuerzo'],
+      ['¿Qué pasa al conversar con un compañero?','Converso normalmente','Hablo con algunas pausas','Prefiero dejar de hablar'],
+      ['¿Cómo se siente tu esfuerzo respecto a estar en reposo?','Ligeramente mayor','Claramente mayor','Mucho mayor'],
+      ['¿Puedes decir tu nombre y explicar cómo estás?','Sin problema','Con alguna pausa','Solo unas palabras'],
+      ['¿Qué tan cómodo resulta respirar mientras te mueves?','Muy cómodo','Algo exigente','Muy exigente'],
+      ['¿Cómo se siente tu ritmo al intentar hablar?','No cambia','Necesito ajustar un poco','Necesito bajar bastante el ritmo'],
+      ['¿Puedes leer una frase en voz alta?','Con facilidad','Con alguna pausa','Me cuesta terminarla'],
+      ['¿Cómo percibes la intensidad del movimiento?','Suave','Intermedia','Alta'],
+      ['¿Cuánto aire necesitas entre frases?','Lo habitual','Algo más','Mucho más'],
+      ['¿Puedes responder una pregunta larga?','Sin esfuerzo adicional','Con algunas pausas','Con respuestas muy breves'],
+      ['¿Cómo sientes tu capacidad de continuar al mismo ritmo?','Cómoda','Requiere esfuerzo','Necesito reducirlo'],
+      ['¿Puedes mantener una conversación de varios minutos?','Sí, cómodamente','Sí, con pausas','No al ritmo actual'],
+      ['¿Cómo se siente tu respiración al decir varias palabras seguidas?','Cómoda','Algo acelerada','Muy exigente']
+    ];
+    const pruebasHabla=leer('pruebas-habla-v4',[]);let rondaHabla=[], respuestasHabla=[];
+    function pintarPruebas(){
+      const cont=$('hablaLista');cont.replaceChildren();
+      if(!pruebasHabla.length){cont.append(elemento('p','Aún no hay pruebas guardadas.','muted'));return;}
+      cont.append(elemento('p',pruebasHabla.length+' pruebas realizadas · Resultados ','pruebaResumen'));
+      [...pruebasHabla].reverse().forEach((r,i)=>{
+        const n=Number(typeof r==='number'?r:r.n), grupo=n<=2?0:n<=4?1:n<=6?2:n<=8?3:4;
+        const card=elemento('article','','pruebaCard');
+        card.style.setProperty('--tono',['#46745d','#46745d','#52734b','#99631d','#a84440'][grupo]);
+        const cab=elemento('div','','pruebaCab');
+        cab.append(elemento('span','PRUEBA '+String(pruebasHabla.length-i).padStart(2,'0')),
+          elemento('small',r.fecha?new Date(r.fecha).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'}):'Registro anterior'));
+        const cuerpo=elemento('div','','pruebaCuerpo');
+        const aro=elemento('div','','pruebaAro');aro.style.setProperty('--avance',n*10+'%');
+        const centro=elemento('div','','pruebaCentro');centro.append(elemento('strong',String(n)),elemento('small','de 10'));aro.append(centro);
+        const detalle=elemento('div','','pruebaDetalle');detalle.append(elemento('small','ESFUERZO ESTIMADO'),elemento('h3',['Muy ligero','Ligero','Moderado','Vigoroso','Muy alto'][grupo]));
+        const segmentos=elemento('div','','pruebaSegmentos');for(let j=1;j<=10;j++){const seg=elemento('span','','');if(j<=n)seg.classList.add('lleno');segmentos.append(seg);}detalle.append(segmentos);cuerpo.append(aro,detalle);card.append(cab,cuerpo);cont.append(card);
+      });
+    }
+    $('verHabla').onclick=()=>{pintarPruebas();$('hablaDialog').showModal();};
+    function pintarPregunta(){const i=respuestasHabla.length;$('barraHabla').value=i;$('opcionesHabla').replaceChildren();if(i===5){const n=Math.max(1,Math.min(10,Math.round(respuestasHabla.reduce((a,b)=>a+b,0)/5)));pruebasHabla.push({n,fecha:new Date().toISOString()});const ok=guardar('pruebas-habla-v4',pruebasHabla);$('avanceHabla').textContent='5 de 5 · Prueba finalizada';$('preguntaHabla').textContent='Tu esfuerzo estimado: '+n+'/10';$('resultadoHabla').textContent=(ok?'Resultados. ':'No se pudo guardar. ')+(n>=8?'Reduce la intensidad y descansa si lo necesitas. ':'')+'Estimación educativa basada en tus respuestas; no es una escala validada.';$('nuevaHabla').hidden=false;$('verHabla').hidden=false;$('nuevaHabla').textContent='Nueva prueba';return;}
+      $('avanceHabla').textContent='Pregunta '+(i+1)+' de 5';const [q,...opciones]=rondaHabla[i];$('preguntaHabla').textContent=q;opciones.forEach((texto,j)=>{const btn=elemento('button',texto);btn.onclick=()=>{respuestasHabla.push([1,5,10][j]);pintarPregunta();};$('opcionesHabla').append(btn);});}
+    $('nuevaHabla').onclick=()=>{rondaHabla=[...bancoHabla];for(let i=rondaHabla.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rondaHabla[i],rondaHabla[j]]=[rondaHabla[j],rondaHabla[i]];}rondaHabla=rondaHabla.slice(0,5);respuestasHabla=[];$('resultadoHabla').textContent='';$('nuevaHabla').hidden=true;$('verHabla').hidden=true;pintarPregunta();};
+    $('avanceHabla').textContent='5 preguntas por ronda';
+    const frasesRitmo=[
+      ['Cada pequeño movimiento cuenta.','Tu ritmo suave también tiene valor.','Empezar despacio es una buena decisión.','Hoy puedes avanzar sin prisa.','Disfruta la tranquilidad del movimiento.','La constancia empieza con pasos pequeños.','Escucha tu respiración y disfruta.','Moverte un poco ya es un comienzo.'],
+      ['Encuentra un paso que puedas mantener.','No necesitas competir con nadie.','Avanza con calma y confianza.','Tu constancia vale más que la velocidad.','Disfruta cada minuto de movimiento.','Un ritmo cómodo puede ser tu aliado.','Construye tu hábito poco a poco.','Respeta el tiempo de tu cuerpo.'],
+      ['Mantén un ritmo que te permita conversar.','El equilibrio entre esfuerzo y comodidad importa.','Reconoce lo que tu cuerpo está haciendo.','La constancia se construye día a día.','Tu progreso no necesita comparaciones.','Cuida tu respiración mientras te mueves.','Disfruta el esfuerzo que puedes sostener.','Haz del movimiento un momento para ti.'],
+      ['Es momento de escuchar tus límites.','Reducir el ritmo también es cuidarte.','No necesitas llegar al máximo.','Permite que tu respiración se recupere.','El descanso es parte del progreso.','Prioriza el control sobre la intensidad.','Tu bienestar vale más que una marca.','Ajusta el ritmo si te cuesta continuar.'],
+      ['Tu cuerpo pide bajar la intensidad.','No hace falta alcanzar el límite.','Detén el esfuerzo intenso y recupera la calma.','Descansar es una decisión inteligente.','Hoy tu prioridad es recuperarte.','Escucha las señales de tu cuerpo.','No fuerces una repetición más.','Cuidarte también significa saber parar.']
+    ];
+    let frasePrevia='', nivelPrevio=-1; const ultimasFrases={};
+    function actualizarFrase(n,forzar=false){if(n===nivelPrevio&&!forzar)return;nivelPrevio=n;const grupo=n<=2?0:n<=4?1:n<=6?2:n<=8?3:4;const opciones=frasesRitmo[grupo].filter(x=>x!==frasePrevia&&x!==ultimasFrases[n]);frasePrevia=opciones[Math.floor(Math.random()*opciones.length)];ultimasFrases[n]=frasePrevia;$('fraseEsfuerzo').textContent=frasePrevia;$('consejoEsfuerzo').textContent=['Intensidad muy ligera: mantén movimientos cómodos.','Intensidad ligera: aumenta el ritmo solo si te resulta cómodo.','Esfuerzo moderado: comprueba si puedes hablar mientras te mueves.','Esfuerzo vigoroso: reduce el ritmo si no era tu objetivo.','Esfuerzo muy alto: interrumpe la intensidad y descansa. Si hay dolor de pecho o falta de aire intensa, pide ayuda.'][grupo];}
+    const sensaciones=leer('sensaciones-v4',[]);
+    const anteriorSens=leer('sensacion-esfuerzo',null);if(!sensaciones.length&&anteriorSens&&!leer('sensaciones-migradas',false)){sensaciones.push({...anteriorSens,intensidad:nombreEsfuerzo(anteriorSens.n),frase:'Frase no guardada en la versión anterior.'});guardar('sensaciones-v4',sensaciones);guardar('sensaciones-migradas',true);}
+    function mostrarSensacion(){const r=sensaciones.at(-1);$('registroEsfuerzo').textContent=r?'Último registro: '+r.n+'/10 · '+r.fecha:'Aún no has guardado tu sensación.';}
+    function pintarSensaciones(){const cont=$('sensLista');cont.replaceChildren();if(!sensaciones.length)cont.append(elemento('p','Aún no hay sensaciones guardadas.','muted'));for(const r of [...sensaciones].reverse()){const card=elemento('article','','sensCard');card.append(elemento('small',r.fecha),elemento('strong',r.n+'/10'),elemento('b',r.intensidad),elemento('p',r.frase));cont.append(card);}}
+    $('verSensaciones').onclick=()=>{pintarSensaciones();$('sensDialog').showModal();};
+    $('guardarEsfuerzo').onclick=()=>{const n=Number($('escala').value);sensaciones.push({n,fecha:new Date().toLocaleString('es-MX'),intensidad:nombreEsfuerzo(n),frase:frasePrevia});if(guardar('sensaciones-v4',sensaciones)){mostrarSensacion();pintarSensaciones();$('sensDialog').showModal();}else{$('registroEsfuerzo').textContent='No se pudo guardar.';}};mostrarSensacion();
+    function actualizarEscala() {
+      const n = Number($('escala').value);
+      actualizarFrase(n);
+      $('valorRitmo').textContent = n;
+      document.querySelector('.medidor').style.setProperty('--giro', n * 36 + 'deg');
+      $('escala').setAttribute('aria-valuetext', n + ' de 10, ' + nombreEsfuerzo(n));
+      $('lecturaEscala').textContent = `${nombreEsfuerzo(n)}`;
+    }
+    $('escala').value = Math.max(1,Math.min(10,Number(leer('escala',5))||1));
+    $('escala').oninput = () => { actualizarEscala(); guardar('escala', Number($('escala').value)); };
+
+
+    // Plan diario: borrador persistente, sesión iniciada y archivo cerrado.
+    const planes = leer('planes-v3', {});
+    const historialPlanes = leer('historial-planes-v3', {});
+    // Conserva los retos personalizados de hoy de la versión anterior, sin los ejemplos predefinidos.
+    if (!leer('planes-v3-migrado',false)) {
+      const hoy=iso(new Date()), anteriores=leer('diario-retos',{});
+      const ejemplos=new Set(['Levantarme al terminar una llamada o una tarea.','Caminar unos minutos por un espacio despejado.','Utilizar las escaleras cuando sean seguras y apropiadas para mí.','Hacer una pausa activa con marcha suave o movimientos de hombros.']);
+      const propios=(anteriores[hoy]||[]).filter(x=>typeof x.texto==='string'&&!ejemplos.has(x.texto));
+      if(propios.length&&!planes[hoy])planes[hoy]={estado:'borrador',lista:propios.map(x=>({texto:x.texto,hecho:false}))};
+      if(guardar('planes-v3',planes))guardar('planes-v3-migrado',true);
+    }
+    let fechaRetos = '', indiceEditar = -1, fechaModal = '';
+    function elemento(tag,texto,clase) { const el=document.createElement(tag); el.textContent=texto; if(clase)el.className=clase; return el; }
+    function fechaBonita(d){return new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+    function plan(){return planes[fechaRetos] ||= {estado:'borrador',lista:[]};}
+    function salvarPlanes(){const a=guardar('planes-v3',planes), b=guardar('historial-planes-v3',historialPlanes);return a&&b;}
+    function cerrarPlan(d){const p=planes[d]; if(!p||p.estado!=='activo')return; const clave=d+'#'+Date.now()+'-'+Math.random().toString(36).slice(2,8);historialPlanes[clave]={lista:p.lista.map(x=>({...x})),fecha:d};p.estado='cerrado';p.cerradoEn=Date.now();}
+    function revisarDiaRetos(){const hoy=iso(new Date());let cambio=false;for(const d of Object.keys(planes)){if(d<hoy&&planes[d].estado==='activo'){cerrarPlan(d);cambio=true;}}if(cambio)salvarPlanes();if(planes[hoy]?.estado==='cerrado'&&Date.now()-(planes[hoy].cerradoEn||0)>=3000){delete planes[hoy];salvarPlanes();cambio=true;}if(hoy!==fechaRetos||cambio){fechaRetos=hoy;$('mensajeRetos').textContent='';pintarRetos();if($('histDialog').open)pintarHist();}}
+    function persistirRetos(mensaje=''){const ok=salvarPlanes();pintarRetos();$('mensajeRetos').textContent=ok?mensaje:'No se pudo guardar en este navegador.';if($('histDialog').open)pintarHist();}
+    function pintarRetos(){const p=plan(),lista=p.lista,n=lista.filter(x=>x.hecho).length,por=lista.length?Math.round(n/lista.length*100):0;
+$('fechaPausas').textContent = fechaBonita(fechaRetos);
+
+const textosEstado = {
+  borrador: 'Prepara tu lista y comienza cuando estés listo.',
+  activo: 'Plan en curso. Marca cuando lo completes.',
+  cerrado: '¡Plan finalizado! Consulta tus resultados en el historial.'
+};
+
+const mensajeEstado = textosEstado[p.estado];
+
+if ($('estadoPlan')) {
+  $('estadoPlan').textContent = mensajeEstado || '';
+}
+
+// Inicializamos una variable global para recordar el último estado en el que lanzamos notificación
+if (window._ultimoEstadoNotificado === undefined) {
+  window._ultimoEstadoNotificado = null;
+}
+
+// Lógica de activación única para 'activo' y reactivación para 'cerrado'
+if (p.estado === 'activo') {
+  // Solo se activa si antes NO estaba en 'activo'
+  if (window._ultimoEstadoNotificado !== 'activo' && mensajeEstado) {
+    mostrarNotificacion(mensajeEstado);
+    window._ultimoEstadoNotificado = 'activo';
+  }
+} else if (p.estado === 'cerrado') {
+  // Cada vez que llegue a 'cerrado' se activará de nuevo
+  if (mensajeEstado) {
+    mostrarNotificacion(mensajeEstado);
+    window._ultimoEstadoNotificado = 'cerrado';
+  }
+} else {
+  // Si cambia a borrador u otro estado, reiniciamos la memoria
+  window._ultimoEstadoNotificado = p.estado;
+}
+      $('agregarReto').hidden=$('guardarLista').hidden=p.estado!=='borrador';$('comenzarRetos').hidden=p.estado!=='borrador';$('comenzarRetos').disabled=$('guardarLista').disabled=!lista.length;
+      $('porcentajeRetos').textContent=por+'%';$('barraRetos').value=por;$('cuentaRetos').textContent=n+' de '+lista.length+' retos completados';$('retos').replaceChildren();
+      if(!lista.length)$('retos').append(elemento('p','Tu lista está vacía.','muted'));
+      lista.forEach((item,i)=>{const fila=elemento('div','','filaReto'),label=elemento('label','','reto'),check=document.createElement('input');check.type='checkbox';check.checked=item.hecho;check.disabled=p.estado!=='activo';label.append(check,elemento('span',item.texto));fila.append(label);
+      check.onchange=()=>{revisarDiaRetos();if(plan()!==p||p.estado!=='activo')return;item.hecho=check.checked;if(lista.every(x=>x.hecho)){cerrarPlan(fechaRetos);persistirRetos();setTimeout(revisarDiaRetos,3000);}else persistirRetos();};
+      if(p.estado==='borrador'){const editar=elemento('button','Editar','mini'),borrar=elemento('button','Quitar','mini');editar.onclick=()=>abrirReto(i);borrar.onclick=()=>{revisarDiaRetos();if(plan()!==p)return;lista.splice(i,1);persistirRetos('Lista actualizada.');};fila.append(editar,borrar);} $('retos').append(fila);});
+    }
+    function abrirReto(i=-1){revisarDiaRetos();if(plan().estado!=='borrador')return;indiceEditar=i;fechaModal=fechaRetos;$('tituloReto').textContent=i<0?'Nuevo reto':'Editar reto';$('nuevoReto').value=i<0?'':plan().lista[i].texto;$('retoDialog').showModal();$('nuevoReto').focus();}
+    $('agregarReto').onclick=()=>abrirReto();$('cerrarReto').onclick=()=>$('retoDialog').close();
+    $('formReto').onsubmit=e=>{e.preventDefault();revisarDiaRetos();if(fechaModal!==fechaRetos||plan().estado!=='borrador'){ $('retoDialog').close();return;}const texto=$('nuevoReto').value.trim();if(!texto)return;if(indiceEditar<0)plan().lista.push({texto,hecho:false});else plan().lista[indiceEditar].texto=texto;$('retoDialog').close();persistirRetos();};
+    $('guardarLista').onclick=()=>{revisarDiaRetos();persistirRetos('Tu lista está guardada. Puedes comenzar más tarde.');};
+    $('comenzarRetos').onclick=()=>{revisarDiaRetos();const p=plan();if(p.estado!=='borrador'||!p.lista.length)return;p.estado='activo';persistirRetos();};
+    function pintarHist(){const h=$('historial');h.replaceChildren();const dias=Object.keys(historialPlanes).sort().reverse();const total=dias.reduce((n,d)=>n+historialPlanes[d].lista.filter(x=>x.hecho).length,0);$('resumenHist').textContent=new Set(dias.map(d=>historialPlanes[d].fecha||d.split('#')[0])).size+' días registrados · '+dias.length+' planes · '+total+' retos completados';if(!dias.length)h.append(elemento('p','Todavía no tienes días finalizados.','muted'));for(const d of dias){const lista=historialPlanes[d].lista,n=lista.filter(x=>x.hecho).length,card=elemento('article','','diaHist');card.append(elemento('h4',fechaBonita(historialPlanes[d].fecha||d.split('#')[0]),'histFecha'),elemento('p',n+' / '+lista.length+' completados','histNumero'));for(const r of lista){const l=elemento('div','','lineaHist '+(r.hecho?'histOk':'histNo'));l.append(elemento('b',r.hecho?'✓ Completado':'✕ No completado'),elemento('span',r.texto));card.append(l);}h.append(card);}actualizarFlechas();}
+    function actualizarFlechas(){const h=$('historial');$('prevHist').disabled=h.scrollLeft<2;$('nextHist').disabled=h.scrollLeft+h.clientWidth>=h.scrollWidth-2;}
+    $('abrirHist').onclick=()=>{revisarDiaRetos();$('histDialog').showModal();pintarHist();$('historial').scrollLeft=0;actualizarFlechas();};$('cerrarHist').onclick=()=>$('histDialog').close();$('historial').onscroll=actualizarFlechas;new ResizeObserver(actualizarFlechas).observe($('historial'));
+    for(const [id,paso] of [['prevHist',-1],['nextHist',1]])$(id).onclick=()=>$('historial').scrollBy({left:paso*($('historial').clientWidth+12),behavior:reducirMovimiento.matches?'auto':'smooth'});
+    setInterval(revisarDiaRetos,1000);window.addEventListener('focus',revisarDiaRetos);document.addEventListener('visibilitychange',revisarDiaRetos);
+    const relojGuardado = leer('reloj', {});
+    let restante = relojGuardado.restante ?? 120000;
+    let termina = relojGuardado.termina || 0;
+    let intervalo = null;
+    function guardarReloj() { guardar('reloj',{restante,termina}); }
+
+ // Función para mostrar la notificación flotante (fondo blanco translúcido con efecto difuminado, dura 3 segundos)
+function mostrarNotificacion(mensaje) {
+  let noti = document.getElementById('notificacionFlotante');
+  if (!noti) {
+    noti = document.createElement('div');
+    noti.id = 'notificacionFlotante';
+    noti.style.cssText = `
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(255, 255, 255, 0.75);
+      color: #173b34;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      z-index: 99999;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+      text-align: center;
+      max-width: 90%;
+    `;
+    document.body.appendChild(noti);
+  }
+
+  noti.textContent = mensaje;
+  
+  setTimeout(() => {
+    noti.style.opacity = '1';
+    noti.style.transform = 'translateX(-50%) translateY(0)';
+  }, 10);
+
+  clearTimeout(noti.timer);
+  noti.timer = setTimeout(() => {
+    noti.style.opacity = '0';
+    noti.style.transform = 'translateX(-50%) translateY(-20px)';
+  }, 3000);
+}
+
+// Función pintar reloj actualizada
+function pintarReloj() {
+  if (termina) restante = Math.max(0, termina - Date.now());
+  const segundos = Math.ceil(restante / 1000);
+  $('reloj').textContent = `${String(Math.floor(segundos / 60)).padStart(2, '0')}:${String(segundos % 60).padStart(2, '0')}`;
+  if (termina && restante === 0) {
+    clearInterval(intervalo);
+    intervalo = null;
+    termina = 0; guardarReloj();
+    $('controlReloj').textContent = 'Iniciar otra pausa';
+    mostrarNotificacion('¡Terminó tu pausa! Marca abajo el reto que realizaste.');
+  }
+}
+
+// Control del botón principal del reloj
+$('controlReloj').onclick = () => {
+  pintarReloj();
+  if (termina) {
+    clearInterval(intervalo);
+    intervalo = null;
+    termina = 0; guardarReloj();
+    $('controlReloj').textContent = 'Continuar';
+    mostrarNotificacion('Temporizador en pausa.');
+    return;
+  }
+  if (restante <= 0) restante = 120000;
+  termina = Date.now() + restante; guardarReloj();
+  $('controlReloj').textContent = 'Pausar';
+  mostrarNotificacion('Pausa activa en curso.');
+  pintarReloj();
+  intervalo = setInterval(pintarReloj, 250);
+};
+
+// Control del botón para reiniciar el reloj
+$('reiniciarReloj').onclick = () => {
+  clearInterval(intervalo);
+  intervalo = null;
+  termina = 0;
+  restante = 120000; guardarReloj();
+  $('controlReloj').textContent = 'Iniciar pausa';
+  mostrarNotificacion('Temporizador listo.');
+  pintarReloj();
+};
+
+
+
+    pintarReloj();
+    if (termina) {
+      $('controlReloj').textContent = 'Pausar';
+      intervalo = setInterval(pintarReloj, 250);
+    } else if (restante > 0 && restante < 120000) $('controlReloj').textContent = 'Continuar';
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        revisarDiaRetos();
+        pintarReloj();
+      }
+    });
+
+    // Calendario semanal y descarga CSV.
+    const semanas = leer('semanas', {});
+    const nombresDias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    let lunes = lunesDe(new Date());
+    let diaElegido = iso(new Date());
+
+    for (let n = 1; n <= 10; n++) {
+      $('nivel').add(new Option(`${nombreEsfuerzo(n)}`, n));
+    }
+    $('nivel').value = '5';
+
+    function semanaActual() {
+      const clave = iso(lunes);
+      if (!semanas[clave]) semanas[clave] = { meta: 0, texto: '', entradas: [] };
+      return semanas[clave];
+    }
+
+    function mostrarSemana() {
+      const semana = semanaActual();
+      const fin = sumarDias(lunes, 6);
+      $('rango').textContent = `${corta(lunes)} – ${corta(fin)} de ${fin.getFullYear()}`;
+      $('metaTexto').value = semana.texto;
+      $('metaMin').value = semana.meta || '';
+      $('dias').replaceChildren();
+
+      for (let i = 0; i < 7; i++) {
+        const fecha = sumarDias(lunes, i);
+        const clave = iso(fecha);
+        const minutos = semana.entradas.filter(e => e.fecha === clave)
+          .reduce((suma, e) => suma + e.minutos, 0);
+        const boton = document.createElement('button');
+        boton.className = 'dia' + (minutos ? ' activo' : '');
+        boton.setAttribute('aria-pressed', String(clave === diaElegido));
+        boton.setAttribute('aria-label', `${nombresDias[i]} ${corta(fecha)}, ${minutos} minutos`);
+        boton.innerHTML = `<small>${nombresDias[i]}</small><strong>${fecha.getDate()}</strong>
+          <small>${minutos} min</small>`;
+        boton.onclick = () => {
+          diaElegido = clave;
+          $('estadoCal').textContent = '';
+          seleccionarBoton($('dias'), boton);
+          mostrarRegistros();
+        };
+        $('dias').append(boton);
+      }
+      mostrarRegistros();
+    }
+
+    function mostrarRegistros() {
+      const semana = semanaActual();
+      const total = semana.entradas.reduce((suma, e) => suma + e.minutos, 0);
+      const diasActivos = new Set(semana.entradas.map(e => e.fecha)).size;
+      const fecha = corta(new Date(diaElegido + 'T12:00:00'));
+      $('tituloRegistro').textContent = `Registrar actividad · ${fecha}`;
+      const textoMin = semana.meta
+        ? `${total} de ${semana.meta} min de tu meta`
+        : `${total} min esta semana`;
+      $('resumen').textContent = `${textoMin} · ${diasActivos} ${diasActivos === 1 ? 'día activo' : 'días activos'}`;
+      $('avance').hidden = !semana.meta;
+      if (semana.meta) {
+        $('avance').max = semana.meta;
+        $('avance').value = Math.min(total, semana.meta);
+      }
+
+      const lista = $('registros');
+      lista.replaceChildren();
+      const entradas = semana.entradas.filter(e => e.fecha === diaElegido);
+      if (!entradas.length) {
+        const li = document.createElement('li');
+        li.className = 'muted';
+        li.textContent = `Aún no hay actividades registradas para el ${fecha}.`;
+        lista.append(li);
+      }
+
+      entradas.forEach(entrada => {
+        const li = document.createElement('li');
+        li.className = 'registro';
+        const bloque = document.createElement('div');
+        const nombre = document.createElement('b');
+        nombre.textContent = entrada.tipo;
+        const info = document.createElement('small');
+        info.textContent = `${fecha} · ${entrada.minutos} min · Esfuerzo ${entrada.esfuerzo}/10`;
+        bloque.append(nombre, info);
+        li.append(bloque);
+        lista.append(li);
+      });
+    }
+
+    function persistir(mensaje) {
+      $('estadoCal').textContent = guardar('semanas', semanas)
+        ? mensaje
+        : 'Cambio aplicado durante esta visita. Descarga la semana para conservarlo.';
+      mostrarSemana();
+    }
+
+    function cambiarSemana(direccion) {
+      lunes = sumarDias(lunes, direccion * 7);
+      diaElegido = iso(lunes);
+      $('estadoCal').textContent = '';
+      mostrarSemana();
+    }
+
+    $('semAnterior').onclick = () => cambiarSemana(-1);
+    $('semSiguiente').onclick = () => cambiarSemana(1);
+
+    $('formActividad').onsubmit = evento => {
+      evento.preventDefault();
+      semanaActual().entradas.push({
+        fecha: diaElegido,
+        tipo: $('tipo').value,
+        minutos: Number($('minutos').value),
+        esfuerzo: Number($('nivel').value)
+      });
+    // Ejemplo de cómo queda al aplicarlo:
+$('minutos').value = '';
+persistir(); // o tu función correspondiente
+mostrarNotificacion('¡Actividad guardada! Tus minutos ya aparecen en el calendario.');
+    };
+
+    $('formMeta').onsubmit = evento => {
+      evento.preventDefault();
+      const semana = semanaActual();
+      semana.meta = Number($('metaMin').value);
+      semana.texto = $('metaTexto').value.trim();
+     persistir();
+mostrarNotificacion('Meta semanal guardada.');
+    };
+
+    $('exportar').onclick = async () => {
+      const boton = $('exportar');
+      boton.disabled = true;
+      const semana = JSON.parse(JSON.stringify(semanaActual()));
+      const inicio = new Date(lunes);
+      try {
+        if (!window.PDFLib) {
+          const ventana=window.open('','_blank');if(!ventana)throw Error('Ventana bloqueada');
+          const doc=ventana.document;doc.title='Pulso Activo · Resumen semanal';
+          const estilo=doc.createElement('style');estilo.textContent='body{font:16px Arial;color:#173b34;margin:40px}h1{border-bottom:3px solid #285f4f;padding-bottom:16px}h2{font-size:18px}section{break-inside:avoid;padding:8px 0;border-bottom:1px solid #ddd}';doc.head.append(estilo);
+          const poner=(tag,t,padre=doc.body)=>{const e=doc.createElement(tag);e.textContent=t;padre.append(e);return e;};
+          poner('h1','Pulso Activo · Mi semana de actividad');poner('p',iso(inicio)+' — '+iso(sumarDias(inicio,6)));poner('p','Total: '+semana.entradas.reduce((a,e)=>a+e.minutos,0)+' minutos');if(semana.meta)poner('p','Meta: '+semana.meta+' minutos · '+(semana.texto||''));
+          for(let i=0;i<7;i++){const d=iso(sumarDias(inicio,i)),sec=poner('section','');poner('h2',fechaBonita(d),sec);const filas=semana.entradas.filter(e=>e.fecha===d);if(!filas.length)poner('p','Sin actividades registradas.',sec);filas.forEach(e=>poner('p',e.tipo+' · '+e.minutos+' min · Esfuerzo '+e.esfuerzo+'/10',sec));}ventana.focus();ventana.print();return;
+        }
+        const {PDFDocument, StandardFonts, rgb} = PDFLib;
+        const pdf = await PDFDocument.create();
+        const normal = await pdf.embedFont(StandardFonts.Helvetica);
+        const negrita = await pdf.embedFont(StandardFonts.HelveticaBold);
+        const tinta = rgb(.08,.24,.20);
+        let pagina, y;
+        function nuevaPagina() {
+          pagina = pdf.addPage([595,842]);
+          pagina.drawRectangle({x:0,y:730,width:595,height:112,color:tinta});
+          pagina.drawText('Pulso Activo',{x:42,y:797,size:13,font:negrita,color:rgb(.84,.92,.75)});
+          pagina.drawText('Mi semana de actividad',{x:42,y:759,size:27,font:negrita,color:rgb(1,1,1)});
+          pagina.drawText('Semana del ' + iso(inicio) + ' al ' + iso(sumarDias(inicio,6)),{x:42,y:705,size:12,font:normal,color:tinta});
+          pagina.drawText(String(pdf.getPageCount()),{x:538,y:25,font:normal,size:10});
+          y = 675;
+        }
+        function espacio(alto) { if (y-alto < 47) nuevaPagina(); }
+        function linea(texto, destacado=false) {
+          espacio(21);
+          pagina.drawText(texto,{x:42,y,size:destacado?13:11,font:destacado?negrita:normal,color:tinta}); y-=21;
+        }
+        nuevaPagina();
+        const total = semana.entradas.reduce((s,e)=>s+e.minutos,0);
+        linea(total+' minutos registrados'+(semana.meta?'  /  Meta de '+semana.meta+' minutos':''),true);
+        if (semana.texto) {
+          // La fuente del navegador admite también símbolos y emojis en metas personales.
+          const lienzo = document.createElement('canvas'); lienzo.width=1020;
+          const ctx = lienzo.getContext('2d'); ctx.font='24px sans-serif';
+          const renglones=[]; let renglon='';
+          for (const letra of semana.texto) {
+            if (ctx.measureText(renglon+letra).width>1000) {renglones.push(renglon); renglon='';}
+            renglon+=letra;
+          }
+          renglones.push(renglon); lienzo.height=renglones.length*34;
+          ctx.font='24px sans-serif'; ctx.fillStyle='#254e41';
+          renglones.forEach((r,i)=>ctx.fillText(r,0,26+i*34));
+          const meta=await pdf.embedPng(lienzo.toDataURL());
+          y-=lienzo.height/2-11;
+          pagina.drawImage(meta,{x:42,y,width:510,height:lienzo.height/2}); y-=23;
+        }
+        for (let i=0;i<7;i++) {
+          const fecha=sumarDias(inicio,i);
+          espacio(57);
+          linea(fecha.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'}),true);
+          const entradas=semana.entradas.filter(e=>e.fecha===iso(fecha));
+          if (!entradas.length) linea('Sin actividades registradas.');
+          entradas.forEach(e=>linea(e.tipo+'   ·   '+e.minutos+' min   ·   Esfuerzo '+e.esfuerzo+'/10'));
+          y-=6;
+        }
+        const url=URL.createObjectURL(new Blob([await pdf.save()],{type:'application/pdf'}));
+        const enlace=document.createElement('a'); enlace.href=url;
+        enlace.download='Pulso_Activo_'+iso(inicio)+'.pdf';
+        document.body.append(enlace); enlace.click(); enlace.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      } catch { $('estadoCal').textContent='No se pudo crear el PDF. Vuelve a intentarlo.'; }
+      finally { boton.disabled=false; }
+    };
+
+    const inicialFavorito = videos.findIndex(v => v.tipo === favorito);
+    elegirVideo(inicialFavorito >= 0 ? inicialFavorito : 0);
+    actualizarEscala();
+    revisarDiaRetos();
+    mostrarSemana();
+    abrirAncla();
+  </script>
+</body>
+</html>
